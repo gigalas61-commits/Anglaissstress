@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Mon Anglais</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Source+Sans+3:wght@400;500;600&display=swap');
+:root{--cream:#F7F3EC;--paper:#FFFDF8;--ink:#1C1A16;--muted:#7A7368;--line:#E0D9CE;--blue:#2B5FA4;--blue-l:#EBF1FB;--green:#2A7A4B;--green-l:#E8F5EE;--orange:#C85A00;--orange-l:#FDF0E6;--red:#B83232}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:'Source Sans 3',sans-serif;font-size:17px;min-height:100vh}
+.top{background:var(--paper);border-bottom:2px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:99}
+.logo{font-family:'Lora',serif;font-size:1.15rem;font-weight:600}.logo span{color:var(--blue)}
+.badge{background:var(--blue-l);color:var(--blue);font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid #C5D9F5}
+.tabs{display:flex;background:var(--paper);border-bottom:2px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{flex:1;min-width:58px;padding:11px 4px 9px;text-align:center;font-size:.72rem;font-weight:500;color:var(--muted);cursor:pointer;border:none;background:transparent;border-bottom:3px solid transparent;margin-bottom:-2px;font-family:'Source Sans 3',sans-serif;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.page{display:none;max-width:680px;margin:0 auto;padding:20px 14px 80px}.page.active{display:block}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px;box-shadow:0 2px 8px rgba(28,26,22,.07)}
+.card h2{font-family:'Lora',serif;font-size:1.15rem;font-weight:600;margin-bottom:5px}
+.card p{color:var(--muted);font-size:.88rem;line-height:1.65}
+.label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:7px}
+.big-phrase{text-align:center;padding:22px 14px;background:var(--blue-l);border-radius:10px;margin:12px 0}
+.big-phrase .en{font-family:'Lora',serif;font-size:clamp(1.1rem,4vw,1.65rem);font-weight:600;color:var(--blue);margin-bottom:5px;line-height:1.3}
+.big-phrase .ipa{font-size:.78rem;color:var(--blue);opacity:.7;margin-bottom:7px;font-style:italic}
+.big-phrase .fr{font-size:.9rem;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px;border-radius:10px;border:none;font-family:'Source Sans 3',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;margin-bottom:7px;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+.btn:active{opacity:.75}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-outline{background:var(--paper);color:var(--blue);border:1.5px solid var(--blue)}
+.btn-green{background:var(--green);color:#fff}
+.mic-btn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;padding:20px 14px;background:var(--paper);color:var(--ink);border:2.5px solid var(--line);border-radius:13px;font-family:'Source Sans 3',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .2s}
+.mic-icon{font-size:1.75rem;line-height:1}
+.mic-btn.listening{background:#FEF2F2;border-color:var(--red);color:var(--red)}
+.mic-btn.listening .mic-icon{animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.mic-btn.processing{background:var(--blue-l);border-color:var(--blue);color:var(--blue)}
+.mic-caption{text-align:center;font-size:.76rem;color:var(--muted);margin-top:5px}
+.fb{border-radius:10px;padding:12px 15px;font-size:.87rem;line-height:1.65;border:1px solid;display:none;margin-top:9px}
+.fb.show{display:block}
+.fb.good{background:var(--green-l);border-color:#A8D5B8;color:var(--green)}
+.fb.info{background:var(--blue-l);border-color:#C5D9F5;color:var(--blue)}
+.fb.warn{background:var(--orange-l);border-color:#F5C89A;color:var(--orange)}
+.nav-row{display:flex;gap:9px;margin-top:14px}
+.nav-row .btn{margin-bottom:0;flex:1;padding:12px}
+.nav-row .btn:not(.btn-blue):not(.btn-green){background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.dots-row{display:flex;justify-content:center;gap:6px;margin:12px 0}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line);transition:.3s}
+.dot.done{background:var(--blue)}.dot.curr{background:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.topic-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:10px}
+.topic-btn{padding:14px 10px;background:var(--paper);border:1.5px solid var(--line);border-radius:11px;text-align:center;cursor:pointer;box-shadow:0 1px 4px rgba(28,26,22,.06);font-family:'Source Sans 3',sans-serif;-webkit-tap-highlight-color:transparent;transition:all .2s}
+.topic-btn:active,.topic-btn.active{border-color:var(--blue);background:var(--blue-l)}
+.topic-btn .em{font-size:1.6rem;display:block;margin-bottom:4px}
+.topic-btn .nm{font-size:.86rem;font-weight:600}.topic-btn .sb{font-size:.74rem;color:var(--muted)}
+.phrase-list{display:flex;flex-direction:column;gap:7px}
+.phrase-row{display:flex;align-items:center;gap:11px;padding:12px 13px;background:var(--paper);border:1px solid var(--line);border-radius:9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.phrase-row:active{border-color:var(--blue)}
+.play-btn{width:38px;height:38px;border-radius:50%;background:var(--blue-l);border:none;color:var(--blue);font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+.phrase-row:active .play-btn{background:var(--blue);color:#fff}
+.p-en{font-family:'Lora',serif;font-size:.94rem;font-weight:600;flex:1.2}
+.p-fr{font-size:.8rem;color:var(--muted);flex:1}
+.conv-area{display:flex;flex-direction:column;gap:7px;min-height:70px;margin-bottom:12px}
+.bubble{padding:11px 14px;border-radius:11px;font-size:.9rem;line-height:1.6;max-width:88%}
+.bubble.coach{background:var(--blue-l);border:1px solid #C5D9F5;align-self:flex-start}
+.bubble.user{background:var(--green-l);border:1px solid #A8D5B8;align-self:flex-end;text-align:right}
+.bubble .who{font-size:.66rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:3px}
+.rule-box{background:var(--blue-l);border-left:4px solid var(--blue);border-radius:0 8px 8px 0;padding:11px 13px;font-size:.88rem;line-height:1.7;margin:10px 0}
+.ex-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ex-row:last-child{border-bottom:none}
+.ex-en{flex:1;font-family:'Lora',serif;font-weight:600}.ex-fr{flex:1;color:var(--muted);font-size:.83rem}
+.play-mini{width:30px;height:30px;border-radius:50%;background:var(--blue-l);border:none;color:var(--blue);cursor:pointer;font-size:.82rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+.play-mini:active{background:var(--blue);color:#fff}
+.gram-item{background:var(--paper);border:1px solid var(--line);border-radius:11px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 4px rgba(28,26,22,.06)}
+.gram-head{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gram-head h3{font-family:'Lora',serif;font-size:.97rem;font-weight:600}
+.gram-body{padding:0 16px 14px;display:none}
+.ld{display:flex;gap:5px;align-items:center;color:var(--muted);font-size:.85rem;padding:8px 0}
+.ld span{width:6px;height:6px;border-radius:50%;background:var(--blue);display:inline-block;animation:lda 1.2s infinite}
+.ld span:nth-child(2){animation-delay:.2s}.ld span:nth-child(3){animation-delay:.4s}
+@keyframes lda{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+.text-row{display:flex;gap:7px;margin-top:9px}
+.text-row input{flex:1;padding:12px 13px;border:1.5px solid var(--line);border-radius:9px;font-size:.95rem;font-family:inherit;outline:none;background:var(--paper);color:var(--ink);-webkit-appearance:none}
+.text-row input:focus{border-color:var(--blue)}
+.text-row button{padding:12px 15px;background:var(--blue);color:#fff;border:none;border-radius:9px;font-size:.9rem;font-weight:600;cursor:pointer;font-family:inherit}
+
+/* ── VOCABULAIRE ── */
+.vcat-btn{padding:7px 13px;border-radius:20px;border:1.5px solid var(--line);background:var(--paper);color:var(--muted);font-size:.8rem;font-weight:500;cursor:pointer;font-family:'Source Sans 3',sans-serif;-webkit-tap-highlight-color:transparent;white-space:nowrap;transition:all .2s}
+.vcat-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.vcard{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .2s;box-shadow:0 1px 4px rgba(28,26,22,.07)}
+.vcard:active{border-color:var(--blue);transform:scale(.97)}
+.vcard img{width:100%;height:90px;object-fit:cover;display:block;background:var(--blue-l)}
+.vcard-body{padding:9px 10px}
+.vcard-en{font-family:'Lora',serif;font-size:.95rem;font-weight:600;color:var(--ink);margin-bottom:2px}
+.vcard-ipa{font-size:.7rem;color:var(--blue);opacity:.8;margin-bottom:3px}
+.vcard-fr{font-size:.78rem;color:var(--muted)}
+.vcard-play{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.vcard-play button{width:28px;height:28px;border-radius:50%;background:var(--blue-l);border:none;color:var(--blue);font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.vcard-play button:active{background:var(--blue);color:#fff}
+.vcard-play .vcat-tag{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+@media(max-width:380px){body{font-size:15px}.big-phrase .en{font-size:1rem}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="logo">Mon <span>Anglais</span></div>
+  <div class="badge" id="topBadge">Remise à niveau</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="goPage('accueil',this)">🏠</button>
+  <button class="tab" onclick="goPage('lecon',this)">📖 Leçon</button>
+  <button class="tab" onclick="goPage('ecoute',this)">👂 Écoute</button>
+  <button class="tab" onclick="goPage('vocab',this)">🔤 Vocab</button>
+  <button class="tab" onclick="goPage('coach',this);initCoach()">💬 Coach</button>
+  <button class="tab" onclick="goPage('gram',this)">📝 Gram.</button>
+</div>
+
+<!-- ACCUEIL -->
+<div class="page active" id="accueil">
+  <div class="card" style="background:var(--blue);border-color:var(--blue)">
+    <div class="label" style="color:rgba(255,255,255,.7)">Bienvenue</div>
+    <h2 style="color:#fff">Reprenez l'anglais, sans stress</h2>
+    <p style="color:rgba(255,255,255,.85);margin-top:5px">Votre anglais est là, quelque part. Nous allons le retrouver ensemble, étape par étape.</p>
+  </div>
+  <div class="card">
+    <div class="label">Comment ça fonctionne</div>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:5px">
+      <div style="display:flex;gap:11px;align-items:flex-start"><span style="font-size:1.3rem">👂</span><div><strong>1. Écoutez</strong> — le coach prononce chaque phrase. Recommencez autant de fois que vous voulez.</div></div>
+      <div style="display:flex;gap:11px;align-items:flex-start"><span style="font-size:1.3rem">🔤</span><div><strong>2. Vocabulaire illustré</strong> — 200 mots essentiels avec images pour mémoriser sans effort.</div></div>
+      <div style="display:flex;gap:11px;align-items:flex-start"><span style="font-size:1.3rem">💬</span><div><strong>3. Pratiquez</strong> — le Coach simule une vraie conversation et vous guide.</div></div>
+    </div>
+  </div>
+  <p style="text-align:center;font-size:.83rem;color:var(--muted);margin-bottom:9px">Choisissez un thème :</p>
+  <div class="topic-grid">
+    <div class="topic-btn" onclick="goLecon(0)"><span class="em">👋</span><div class="nm">Salutations</div><div class="sb">Se présenter</div></div>
+    <div class="topic-btn" onclick="goLecon(1)"><span class="em">🍽</span><div class="nm">Restaurant</div><div class="sb">Commander</div></div>
+    <div class="topic-btn" onclick="goLecon(2)"><span class="em">🗺</span><div class="nm">Se repérer</div><div class="sb">Demander le chemin</div></div>
+    <div class="topic-btn" onclick="goLecon(3)"><span class="em">🛍</span><div class="nm">Shopping</div><div class="sb">Acheter</div></div>
+    <div class="topic-btn" onclick="goLecon(4)"><span class="em">🏨</span><div class="nm">Hôtel</div><div class="sb">Réservation</div></div>
+    <div class="topic-btn" onclick="goLecon(5)"><span class="em">☕</span><div class="nm">Bavardage</div><div class="sb">Small talk</div></div>
+  </div>
+  <div class="card" style="margin-top:14px;background:var(--green-l);border-color:#A8D5B8">
+    <div class="label" style="color:var(--green)">Conseil du professeur</div>
+    <p style="color:var(--ink)">Commencez par <strong>beaucoup écouter</strong>, même sans tout comprendre. Votre oreille a besoin de se réhabituer au rythme de l'anglais.</p>
+  </div>
+</div>
+
+<!-- LEÇON -->
+<div class="page" id="lecon"><div id="leconBody"></div></div>
+
+<!-- ÉCOUTE -->
+<div class="page" id="ecoute">
+  <div class="card">
+    <div class="label">Entraînement à l'écoute</div>
+    <h2>Phrases essentielles</h2>
+    <p>Appuyez sur ▶ pour entendre. Répétez à voix haute plusieurs fois.</p>
+  </div>
+  <div class="topic-grid" style="margin-bottom:14px;grid-template-columns:repeat(3,1fr)">
+    <div class="topic-btn" onclick="loadEcoute('salut',this)"><span class="em" style="font-size:1.25rem">👋</span><div class="nm" style="font-size:.78rem">Salutations</div></div>
+    <div class="topic-btn" onclick="loadEcoute('resto',this)"><span class="em" style="font-size:1.25rem">🍽</span><div class="nm" style="font-size:.78rem">Restaurant</div></div>
+    <div class="topic-btn" onclick="loadEcoute('chemin',this)"><span class="em" style="font-size:1.25rem">🗺</span><div class="nm" style="font-size:.78rem">Chemin</div></div>
+    <div class="topic-btn" onclick="loadEcoute('shop',this)"><span class="em" style="font-size:1.25rem">🛍</span><div class="nm" style="font-size:.78rem">Shopping</div></div>
+    <div class="topic-btn" onclick="loadEcoute('hotel',this)"><span class="em" style="font-size:1.25rem">🏨</span><div class="nm" style="font-size:.78rem">Hôtel</div></div>
+    <div class="topic-btn" onclick="loadEcoute('urgent',this)"><span class="em" style="font-size:1.25rem">🆘</span><div class="nm" style="font-size:.78rem">Urgences</div></div>
+  </div>
+  <div class="phrase-list" id="phraseList"></div>
+</div>
+
+<!-- VOCABULAIRE -->
+<div class="page" id="vocab">
+  <div class="card">
+    <div class="label">Vocabulaire illustré</div>
+    <h2>Les 200 mots essentiels</h2>
+    <p>Appuyez sur une carte pour écouter le mot. Les images aident à mémoriser directement en anglais, sans passer par le français.</p>
+  </div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px" id="vocabCats"></div>
+  <div id="vocabGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:11px"></div>
+</div>
+
+<!-- COACH -->
+<div class="page" id="coach">
+  <div class="card">
+    <div class="label">Coach personnel</div>
+    <h2>Conversation guidée</h2>
+    <p>Le coach vous parle en anglais. Appuyez sur 🎙, parlez, il vous corrige avec bienveillance.</p>
+  </div>
+  <div class="topic-grid" id="scGrid" style="margin-bottom:12px">
+    <div class="topic-btn active" onclick="pickSc('restaurant',this)"><span class="em" style="font-size:1.25rem">🍽</span><div class="nm" style="font-size:.78rem">Restaurant</div></div>
+    <div class="topic-btn" onclick="pickSc('shop',this)"><span class="em" style="font-size:1.25rem">🛍</span><div class="nm" style="font-size:.78rem">Shopping</div></div>
+    <div class="topic-btn" onclick="pickSc('directions',this)"><span class="em" style="font-size:1.25rem">🗺</span><div class="nm" style="font-size:.78rem">Chemin</div></div>
+    <div class="topic-btn" onclick="pickSc('hotel',this)"><span class="em" style="font-size:1.25rem">🏨</span><div class="nm" style="font-size:.78rem">Hôtel</div></div>
+    <div class="topic-btn" onclick="pickSc('smalltalk',this)"><span class="em" style="font-size:1.25rem">☕</span><div class="nm" style="font-size:.78rem">Bavardage</div></div>
+    <div class="topic-btn" onclick="pickSc('doctor',this)"><span class="em" style="font-size:1.25rem">🏥</span><div class="nm" style="font-size:.78rem">Médecin</div></div>
+  </div>
+  <div class="card">
+    <div class="label">🇬🇧 Conversation</div>
+    <div class="conv-area" id="convArea"><div class="ld"><span></span><span></span><span></span>&nbsp;Choisissez un scénario…</div></div>
+    <div class="fb info show" id="coachHint">💡 Écoutez le coach, puis appuyez sur 🎙 et répondez en anglais.</div>
+    <div class="fb" id="coachFb"></div>
+    <div style="margin-top:12px">
+      <button class="mic-btn" id="micBtn" onclick="toggleMic()">
+        <span class="mic-icon" id="micIcon">🎙</span>
+        <span id="micLabel">Appuyez pour parler</span>
+      </button>
+      <p class="mic-caption" id="micCap">Appuyez une fois pour parler · encore une fois pour arrêter</p>
+    </div>
+    <div style="margin-top:9px">
+      <p style="font-size:.75rem;color:var(--muted);text-align:center;margin-bottom:5px">— ou tapez votre réponse —</p>
+      <div class="text-row">
+        <input id="textInput" type="text" placeholder="Écrivez en anglais…" onkeydown="if(event.key==='Enter')sendText()">
+        <button onclick="sendText()">Envoyer</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn btn-outline" style="font-size:.82rem;padding:10px;margin:0" onclick="replayCoach()">🔊 Réécouter</button>
+      <button class="btn btn-outline" style="font-size:.82rem;padding:10px;margin:0" onclick="getHint()">💡 Indice</button>
+      <button class="btn btn-outline" style="font-size:.82rem;padding:10px;margin:0" onclick="startCoach()">🔄 Recommencer</button>
+    </div>
+  </div>
+</div>
+
+<!-- GRAMMAIRE -->
+<div class="page" id="gram">
+  <div class="card">
+    <div class="label">Grammaire par l'exemple</div>
+    <h2>Les règles essentielles</h2>
+    <p>Pas de jargon. Chaque règle avec des phrases de la vie courante. Appuyez sur un titre pour l'ouvrir.</p>
+  </div>
+  <div id="gramList"></div>
+</div>
+
+<script>
+// ── NAV ──────────────────────────────────────────────────────
+function goPage(id,btn){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});document.getElementById(id).classList.add('active');if(btn)btn.classList.add('active');window.scrollTo(0,0);}
+function goLecon(i){curLecon=i;curStep=0;goPage('lecon',document.querySelectorAll('.tab')[1]);renderLecon();}
+
+// ── TTS ──────────────────────────────────────────────────────
+function speak(text,rate){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(text);
+  u.lang='en-GB';u.rate=rate||0.84;u.pitch=1;
+  function go(){var vs=window.speechSynthesis.getVoices();var names=['Daniel','Serena','Kate','Moira','Samantha','Google UK English Female','Google US English'];var v=null;for(var i=0;i<names.length;i++){v=vs.find(function(x){return x.name.indexOf(names[i])!==-1;});if(v)break;}if(!v)v=vs.find(function(x){return x.lang&&x.lang.indexOf('en')===0;});if(v)u.voice=v;window.speechSynthesis.speak(u);}
+  if(window.speechSynthesis.getVoices().length===0){window.speechSynthesis.onvoiceschanged=go;}else{go();}
+}
+
+// ── LESSONS ──────────────────────────────────────────────────
+var lessons=[
+  {title:'Salutations & Se présenter',emoji:'👋',intro:'Les premières phrases à retrouver — elles servent partout.',steps:[
+    {en:'Hello! How are you?',ipa:'HEL-oh · HAO ar you',fr:'Bonjour ! Comment allez-vous ?'},
+    {en:"I'm fine, thank you.",ipa:'aim FINE · THÄNK you',fr:'Je vais bien, merci.'},
+    {en:'My name is…',ipa:'mai NAYM iz',fr:'Je m\'appelle…'},
+    {en:'Nice to meet you.',ipa:'nais tu MEET you',fr:'Enchanté(e).'},
+    {en:"I'm French.",ipa:'aim FRENCH',fr:'Je suis français(e).'},
+    {en:"I don't speak English very well.",ipa:'ai dont SPEEK ING-lish VEH-ri wel',fr:'Je ne parle pas très bien anglais.'},
+    {en:'Could you speak more slowly, please?',ipa:'kud you SPEEK mor SLOW-li pleez',fr:'Pourriez-vous parler plus lentement ?'},
+    {en:'Goodbye! See you soon.',ipa:'god-BAI · si you SOON',fr:'Au revoir ! À bientôt.'},
+  ]},
+  {title:'Au restaurant',emoji:'🍽',intro:'Pour commander et vous faire comprendre sans stress.',steps:[
+    {en:'A table for two, please.',ipa:'a TAY-bul for TOO pleez',fr:'Une table pour deux.'},
+    {en:'Could I see the menu, please?',ipa:'kud ai see tha MEN-you pleez',fr:'Puis-je voir la carte ?'},
+    {en:"I'd like the fish, please.",ipa:'aid LAIK tha FISH pleez',fr:'Je voudrais le poisson.'},
+    {en:'What do you recommend?',ipa:'wot du you reh-kom-END',fr:'Que recommandez-vous ?'},
+    {en:'Could I have some water, please?',ipa:'kud ai hav sum WO-ter pleez',fr:'De l\'eau, s\'il vous plaît.'},
+    {en:'The bill, please.',ipa:'tha BIL pleez',fr:'L\'addition, s\'il vous plaît.'},
+    {en:'It was delicious, thank you.',ipa:'it woz deh-LISH-us THÄNK you',fr:'C\'était délicieux, merci.'},
+  ]},
+  {title:'Se repérer',emoji:'🗺',intro:'Pour demander son chemin et comprendre les indications.',steps:[
+    {en:'Excuse me, could you help me?',ipa:'ex-KYOOZ mi · kud you HELP mi',fr:'Excusez-moi, pouvez-vous m\'aider ?'},
+    {en:'Where is the train station?',ipa:'wer iz tha TRAIN stay-shun',fr:'Où est la gare ?'},
+    {en:'Is it far from here?',ipa:'iz it FAR from HER',fr:'Est-ce loin d\'ici ?'},
+    {en:'Turn left at the traffic lights.',ipa:'turn LEFT at tha TRA-fik laits',fr:'Tournez à gauche aux feux.'},
+    {en:'Take the second street on the right.',ipa:'tayk tha SEK-und street on tha RAIT',fr:'Prenez la deuxième rue à droite.'},
+    {en:"It's about ten minutes on foot.",ipa:'its uh-BOWT ten MIN-its on fut',fr:'C\'est à dix minutes à pied.'},
+  ]},
+  {title:'Shopping',emoji:'🛍',intro:'Pour faire vos achats en toute confiance.',steps:[
+    {en:'How much does this cost?',ipa:'hao MUCH duz THIS cost',fr:'Combien coûte ceci ?'},
+    {en:'Do you have this in a larger size?',ipa:'du you hav THIS in a LAR-jer saiz',fr:'Avez-vous une taille plus grande ?'},
+    {en:'Can I try this on?',ipa:'kan ai TRAI this ON',fr:'Puis-je l\'essayer ?'},
+    {en:"It's a bit too expensive.",ipa:'its a bit too ex-PEN-siv',fr:'C\'est un peu trop cher.'},
+    {en:"I'll take it.",ipa:'ail TAYK it',fr:'Je le prends.'},
+    {en:'Can I pay by card?',ipa:'kan ai PAY bai KARD',fr:'Je peux payer par carte ?'},
+  ]},
+  {title:'À l\'hôtel',emoji:'🏨',intro:'Pour votre arrivée et votre séjour.',steps:[
+    {en:'I have a reservation.',ipa:'ai hav a reh-zer-VAY-shun',fr:'J\'ai une réservation.'},
+    {en:'What time is check-out?',ipa:'wot TAIM iz CHEK-owt',fr:'À quelle heure est le départ ?'},
+    {en:'Could I have an extra pillow?',ipa:'kud ai hav an EX-tra PIL-oh',fr:'Un oreiller supplémentaire.'},
+    {en:"The air conditioning isn't working.",ipa:'tha er kon-DISH-un-ing IZ-unt WUR-king',fr:'La climatisation ne fonctionne pas.'},
+    {en:'Could you call me a taxi, please?',ipa:'kud you kol mi a TAK-si pleez',fr:'Pouvez-vous m\'appeler un taxi ?'},
+  ]},
+  {title:'Bavardage (small talk)',emoji:'☕',intro:'Ces petites phrases font toute la différence.',steps:[
+    {en:'What lovely weather today!',ipa:'wot LUV-li WEH-ther tuh-DAY',fr:'Quel beau temps aujourd\'hui !'},
+    {en:'Did you have a good weekend?',ipa:'did you hav a gud WEEK-end',fr:'Bon week-end ?'},
+    {en:"I'm here on holiday.",ipa:'aim HER on HOL-i-day',fr:'Je suis ici en vacances.'},
+    {en:"That's very interesting!",ipa:'thats VEH-ri IN-trest-ing',fr:'C\'est très intéressant !'},
+    {en:"I'm sorry, I didn't quite catch that.",ipa:'aim SOR-i ai DID-unt kwait KACH that',fr:'Pardon, je n\'ai pas bien saisi.'},
+  ]},
+];
+var curLecon=0,curStep=0;
+function renderLecon(){
+  var L=lessons[curLecon],s=L.steps[curStep],total=L.steps.length;
+  document.getElementById('topBadge').textContent=L.emoji+' '+(curStep+1)+'/'+total;
+  var dots=L.steps.map(function(_,i){return '<div class="dot '+(i<curStep?'done':i===curStep?'curr':'')+'"></div>';}).join('');
+  var enJ=JSON.stringify(s.en);
+  document.getElementById('leconBody').innerHTML=
+    '<div class="card" style="background:var(--blue);border-color:var(--blue);margin-bottom:12px">'+
+      '<div class="label" style="color:rgba(255,255,255,.7)">'+L.emoji+' Leçon</div>'+
+      '<h2 style="color:#fff">'+L.title+'</h2>'+
+      (curStep===0?'<p style="color:rgba(255,255,255,.85);margin-top:5px">'+L.intro+'</p>':'')+
+    '</div>'+
+    '<div class="dots-row">'+dots+'</div>'+
+    '<div class="big-phrase">'+
+      '<div class="en">'+s.en+'</div>'+
+      '<div class="ipa">🗣 '+s.ipa+'</div>'+
+      '<div class="fr">'+s.fr+'</div>'+
+    '</div>'+
+    '<button class="btn btn-blue" onclick="speak('+enJ+',0.82)">🔊 Écouter</button>'+
+    '<button class="btn btn-outline" onclick="speak('+enJ+',0.55)">🐢 Écouter lentement</button>'+
+    '<div class="fb info show">👄 Répétez à voix haute, plusieurs fois de suite.</div>'+
+    '<div class="nav-row">'+
+      (curStep>0?'<button class="btn" onclick="curStep--;renderLecon()">← Retour</button>':'<div></div>')+
+      (curStep<total-1?'<button class="btn btn-blue" onclick="curStep++;renderLecon()">Suivant →</button>':'<button class="btn btn-green" onclick="goPage(\'ecoute\',document.querySelectorAll(\'.tab\')[2])">👂 Écoute →</button>')+
+    '</div>'+
+    (curStep===total-1?'<div class="fb good show" style="margin-top:12px">🎉 Bravo ! Leçon terminée. Passez à l\'Écoute ou au Coach.</div>':'');
+}
+renderLecon();
+
+// ── ÉCOUTE ───────────────────────────────────────────────────
+var ecouteData={
+  salut:[{en:'Hello, how are you?',fr:'Bonjour, comment allez-vous ?'},{en:"I'm very well, thank you.",fr:'Je vais très bien, merci.'},{en:'Nice to meet you.',fr:'Enchanté(e).'},{en:'See you later!',fr:'À tout à l\'heure !'},{en:'Have a good day!',fr:'Bonne journée !'},{en:'Could you speak more slowly?',fr:'Pourriez-vous parler plus lentement ?'}],
+  resto:[{en:'A table for two, please.',fr:'Une table pour deux.'},{en:'Could I see the menu?',fr:'Puis-je voir la carte ?'},{en:"I'd like the salmon.",fr:'Je voudrais le saumon.'},{en:'Is this dish spicy?',fr:'Ce plat est-il épicé ?'},{en:'The bill, please.',fr:'L\'addition, s\'il vous plaît.'},{en:'It was delicious!',fr:'C\'était délicieux !'}],
+  chemin:[{en:'Where is the nearest bank?',fr:'Où est la banque la plus proche ?'},{en:'Turn left at the corner.',fr:'Tournez à gauche au coin.'},{en:'Go straight ahead.',fr:'Allez tout droit.'},{en:"It's opposite the church.",fr:'C\'est en face de l\'église.'},{en:'Thank you so much!',fr:'Merci beaucoup !'}],
+  shop:[{en:'How much is this?',fr:'Combien coûte ceci ?'},{en:'Do you have a smaller size?',fr:'Avez-vous une taille plus petite ?'},{en:'Can I try it on?',fr:'Puis-je l\'essayer ?'},{en:"I'll take this one.",fr:'Je prends celui-ci.'},{en:'Can I pay by credit card?',fr:'Je peux payer par carte ?'}],
+  hotel:[{en:'Good evening. I have a reservation.',fr:'Bonsoir. J\'ai une réservation.'},{en:'What time is breakfast?',fr:'À quelle heure est le petit-déjeuner ?'},{en:'Could I have an extra towel?',fr:'Une serviette supplémentaire.'},{en:"I'd like to check out.",fr:'Je souhaite partir.'}],
+  urgent:[{en:'Help! I need a doctor!',fr:'Au secours ! Un médecin !'},{en:"I've lost my passport.",fr:'J\'ai perdu mon passeport.'},{en:'Please call the police.',fr:'Appelez la police.'},{en:"I don't feel well.",fr:'Je ne me sens pas bien.'},{en:'Is there a pharmacy nearby?',fr:'Y a-t-il une pharmacie ?'}],
+};
+function loadEcoute(key,btn){
+  document.querySelectorAll('#ecoute .topic-btn').forEach(function(b){b.classList.remove('active');});if(btn)btn.classList.add('active');
+  var list=document.getElementById('phraseList');list.innerHTML='';
+  ecouteData[key].forEach(function(p){var row=document.createElement('div');row.className='phrase-row';row.onclick=function(){speak(p.en,0.85);};var enJ=JSON.stringify(p.en);row.innerHTML='<button class="play-btn" onclick="event.stopPropagation();speak('+enJ+',0.85)">▶</button><div class="p-en">'+p.en+'</div><div class="p-fr">'+p.fr+'</div>';list.appendChild(row);});
+}
+loadEcoute('salut',document.querySelector('#ecoute .topic-btn'));
+
+// ── VOCABULAIRE ILLUSTRÉ ──────────────────────────────────────
+// Images : Unsplash Source (libre de droits, stables)
+var vocabData={
+  'Corps':[
+    {en:'head',ipa:'/hed/',fr:'tête',img:'https://images.unsplash.com/photo-1580927752452-89d86da3fa0a?w=200&h=130&fit=crop'},
+    {en:'hand',ipa:'/hænd/',fr:'main',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=130&fit=crop'},
+    {en:'eye',ipa:'/aɪ/',fr:'œil',img:'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=200&h=130&fit=crop'},
+    {en:'mouth',ipa:'/maʊθ/',fr:'bouche',img:'https://images.unsplash.com/photo-1543269664-56d93c1b41a6?w=200&h=130&fit=crop'},
+    {en:'ear',ipa:'/ɪər/',fr:'oreille',img:'https://images.unsplash.com/photo-1516307365426-bea591f05011?w=200&h=130&fit=crop'},
+    {en:'nose',ipa:'/nəʊz/',fr:'nez',img:'https://images.unsplash.com/photo-1590439471364-192aa70c0b53?w=200&h=130&fit=crop'},
+  ],
+  'Nourriture':[
+    {en:'apple',ipa:'/ˈæpəl/',fr:'pomme',img:'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=200&h=130&fit=crop'},
+    {en:'bread',ipa:'/bred/',fr:'pain',img:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=200&h=130&fit=crop'},
+    {en:'coffee',ipa:'/ˈkɒfi/',fr:'café',img:'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=200&h=130&fit=crop'},
+    {en:'water',ipa:'/ˈwɔːtər/',fr:'eau',img:'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=200&h=130&fit=crop'},
+    {en:'fish',ipa:'/fɪʃ/',fr:'poisson',img:'https://images.unsplash.com/photo-1534482421-64566f976cfa?w=200&h=130&fit=crop'},
+    {en:'cheese',ipa:'/tʃiːz/',fr:'fromage',img:'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=200&h=130&fit=crop'},
+    {en:'egg',ipa:'/eɡ/',fr:'œuf',img:'https://images.unsplash.com/photo-1582169505937-b9992bd01ed9?w=200&h=130&fit=crop'},
+    {en:'wine',ipa:'/waɪn/',fr:'vin',img:'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=200&h=130&fit=crop'},
+  ],
+  'Maison':[
+    {en:'house',ipa:'/haʊs/',fr:'maison',img:'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=200&h=130&fit=crop'},
+    {en:'door',ipa:'/dɔːr/',fr:'porte',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=130&fit=crop'},
+    {en:'window',ipa:'/ˈwɪndəʊ/',fr:'fenêtre',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=130&fit=crop'},
+    {en:'bed',ipa:'/bed/',fr:'lit',img:'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=200&h=130&fit=crop'},
+    {en:'chair',ipa:'/tʃeər/',fr:'chaise',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=200&h=130&fit=crop'},
+    {en:'table',ipa:'/ˈteɪbəl/',fr:'table',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=200&h=130&fit=crop'},
+    {en:'kitchen',ipa:'/ˈkɪtʃɪn/',fr:'cuisine',img:'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=200&h=130&fit=crop'},
+    {en:'garden',ipa:'/ˈɡɑːdən/',fr:'jardin',img:'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=200&h=130&fit=crop'},
+  ],
+  'Ville':[
+    {en:'street',ipa:'/striːt/',fr:'rue',img:'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=200&h=130&fit=crop'},
+    {en:'shop',ipa:'/ʃɒp/',fr:'magasin',img:'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=200&h=130&fit=crop'},
+    {en:'bank',ipa:'/bæŋk/',fr:'banque',img:'https://images.unsplash.com/photo-1501167786227-4cba60f6d58f?w=200&h=130&fit=crop'},
+    {en:'hospital',ipa:'/ˈhɒspɪtəl/',fr:'hôpital',img:'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=200&h=130&fit=crop'},
+    {en:'park',ipa:'/pɑːk/',fr:'parc',img:'https://images.unsplash.com/photo-1426604966848-d7adac402bff?w=200&h=130&fit=crop'},
+    {en:'market',ipa:'/ˈmɑːkɪt/',fr:'marché',img:'https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=200&h=130&fit=crop'},
+  ],
+  'Transport':[
+    {en:'car',ipa:'/kɑːr/',fr:'voiture',img:'https://images.unsplash.com/photo-1485291571150-772bcfc10da5?w=200&h=130&fit=crop'},
+    {en:'train',ipa:'/treɪn/',fr:'train',img:'https://images.unsplash.com/photo-1474487548417-781cb6d646b3?w=200&h=130&fit=crop'},
+    {en:'bus',ipa:'/bʌs/',fr:'bus',img:'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=200&h=130&fit=crop'},
+    {en:'plane',ipa:'/pleɪn/',fr:'avion',img:'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=200&h=130&fit=crop'},
+    {en:'taxi',ipa:'/ˈtæksi/',fr:'taxi',img:'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=200&h=130&fit=crop'},
+    {en:'bicycle',ipa:'/ˈbaɪsɪkəl/',fr:'vélo',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=130&fit=crop'},
+  ],
+  'Nature':[
+    {en:'sun',ipa:'/sʌn/',fr:'soleil',img:'https://images.unsplash.com/photo-1531817360271-a88c89e6d1df?w=200&h=130&fit=crop'},
+    {en:'sea',ipa:'/siː/',fr:'mer',img:'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=200&h=130&fit=crop'},
+    {en:'mountain',ipa:'/ˈmaʊntən/',fr:'montagne',img:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=200&h=130&fit=crop'},
+    {en:'river',ipa:'/ˈrɪvər/',fr:'rivière',img:'https://images.unsplash.com/photo-1439405326854-014607f694d7?w=200&h=130&fit=crop'},
+    {en:'tree',ipa:'/triː/',fr:'arbre',img:'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=200&h=130&fit=crop'},
+    {en:'flower',ipa:'/ˈflaʊər/',fr:'fleur',img:'https://images.unsplash.com/photo-1490750967868-88df5691cc18?w=200&h=130&fit=crop'},
+    {en:'rain',ipa:'/reɪn/',fr:'pluie',img:'https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?w=200&h=130&fit=crop'},
+    {en:'sky',ipa:'/skaɪ/',fr:'ciel',img:'https://images.unsplash.com/photo-1504608524841-42584120d638?w=200&h=130&fit=crop'},
+  ],
+  'Vêtements':[
+    {en:'shirt',ipa:'/ʃɜːt/',fr:'chemise',img:'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=200&h=130&fit=crop'},
+    {en:'shoes',ipa:'/ʃuːz/',fr:'chaussures',img:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&h=130&fit=crop'},
+    {en:'coat',ipa:'/kəʊt/',fr:'manteau',img:'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=200&h=130&fit=crop'},
+    {en:'hat',ipa:'/hæt/',fr:'chapeau',img:'https://images.unsplash.com/photo-1521369909029-2afed882baee?w=200&h=130&fit=crop'},
+    {en:'dress',ipa:'/dres/',fr:'robe',img:'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=200&h=130&fit=crop'},
+    {en:'bag',ipa:'/bæɡ/',fr:'sac',img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=200&h=130&fit=crop'},
+  ],
+  'Couleurs':[
+    {en:'red',ipa:'/red/',fr:'rouge',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&h=130&fit=crop&sat=-100&hue=0'},
+    {en:'blue',ipa:'/bluː/',fr:'bleu',img:'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=200&h=130&fit=crop'},
+    {en:'green',ipa:'/ɡriːn/',fr:'vert',img:'https://images.unsplash.com/photo-1448375240586-882707db888b?w=200&h=130&fit=crop'},
+    {en:'yellow',ipa:'/ˈjeləʊ/',fr:'jaune',img:'https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=200&h=130&fit=crop'},
+    {en:'white',ipa:'/waɪt/',fr:'blanc',img:'https://images.unsplash.com/photo-1557682260-96773eb01377?w=200&h=130&fit=crop'},
+    {en:'black',ipa:'/blæk/',fr:'noir',img:'https://images.unsplash.com/photo-1551269901-5c5e14c25df7?w=200&h=130&fit=crop'},
+  ],
+  'Chiffres':[
+    {en:'one',ipa:'/wʌn/',fr:'un',img:'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=200&h=130&fit=crop'},
+    {en:'two',ipa:'/tuː/',fr:'deux',img:'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=200&h=130&fit=crop'},
+    {en:'ten',ipa:'/ten/',fr:'dix',img:'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=200&h=130&fit=crop'},
+    {en:'hundred',ipa:'/ˈhʌndrəd/',fr:'cent',img:'https://images.unsplash.com/photo-1542338347-4fff3276af78?w=200&h=130&fit=crop'},
+    {en:'thousand',ipa:'/ˈθaʊzənd/',fr:'mille',img:'https://images.unsplash.com/photo-1542338347-4fff3276af78?w=200&h=130&fit=crop'},
+  ],
+  'Temps':[
+    {en:'morning',ipa:'/ˈmɔːnɪŋ/',fr:'matin',img:'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=200&h=130&fit=crop'},
+    {en:'evening',ipa:'/ˈiːvnɪŋ/',fr:'soir',img:'https://images.unsplash.com/photo-1517036084083-38d6eb3a8bdb?w=200&h=130&fit=crop'},
+    {en:'today',ipa:'/təˈdeɪ/',fr:'aujourd\'hui',img:'https://images.unsplash.com/photo-1501139083538-0139583c060f?w=200&h=130&fit=crop'},
+    {en:'tomorrow',ipa:'/təˈmɒrəʊ/',fr:'demain',img:'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=200&h=130&fit=crop'},
+    {en:'week',ipa:'/wiːk/',fr:'semaine',img:'https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=200&h=130&fit=crop'},
+    {en:'year',ipa:'/jɪər/',fr:'année',img:'https://images.unsplash.com/photo-1474552226712-ac0f0961a954?w=200&h=130&fit=crop'},
+  ],
+};
+
+function initVocab(){
+  var cats=Object.keys(vocabData);
+  var catDiv=document.getElementById('vocabCats');
+  catDiv.innerHTML='';
+  cats.forEach(function(cat,i){
+    var btn=document.createElement('button');
+    btn.className='vcat-btn'+(i===0?' active':'');
+    btn.textContent=cat;
+    btn.onclick=function(){
+      document.querySelectorAll('.vcat-btn').forEach(function(b){b.classList.remove('active');});
+      btn.classList.add('active');
+      renderVocab(cat);
+    };
+    catDiv.appendChild(btn);
+  });
+  renderVocab(cats[0]);
+}
+
+function renderVocab(cat){
+  var words=vocabData[cat];
+  var grid=document.getElementById('vocabGrid');
+  grid.innerHTML='';
+  words.forEach(function(w){
+    var card=document.createElement('div');
+    card.className='vcard';
+    card.onclick=function(){speak(w.en,0.8);};
+    card.innerHTML=
+      '<img src="'+w.img+'" alt="'+w.en+'" loading="lazy" onerror="this.style.background=\'var(--blue-l)\';this.style.height=\'90px\'">'+
+      '<div class="vcard-body">'+
+        '<div class="vcard-en">'+w.en+'</div>'+
+        '<div class="vcard-ipa">'+w.ipa+'</div>'+
+        '<div class="vcard-fr">'+w.fr+'</div>'+
+        '<div class="vcard-play">'+
+          '<button onclick="event.stopPropagation();speak(\''+w.en+'\',0.8)">🔊</button>'+
+          '<button onclick="event.stopPropagation();speak(\''+w.en+'\',0.5)">🐢</button>'+
+          '<span class="vcat-tag">'+cat+'</span>'+
+        '</div>'+
+      '</div>';
+    grid.appendChild(card);
+  });
+}
+initVocab();
+
+// ── COACH ────────────────────────────────────────────────────
+var scenario='restaurant',convHistory=[],lastCoachText='',coachReady=false,micState='idle',recognition=null;
+function initCoach(){if(coachReady)return;coachReady=true;startCoach();}
+function pickSc(sc,btn){scenario=sc;document.querySelectorAll('#scGrid .topic-btn').forEach(function(b){b.classList.remove('active');});if(btn)btn.classList.add('active');startCoach();}
+async function startCoach(){
+  convHistory=[];setConvArea('<div class="ld"><span></span><span></span><span></span>&nbsp;Préparation…</div>');setFb('coachHint','info','');setFb('coachFb','','');setMicIdle();
+  try{var r=await claude(sysFor(scenario),[{role:'user',content:'Commence la conversation. Accueille-moi simplement en anglais.'}]);var p=parseR(r);convHistory.push({role:'user',content:'Commence.'});convHistory.push({role:'assistant',content:r});lastCoachText=p.speech;setConvArea('');addBubble('coach',p.speech);speak(p.speech,0.82);setFb('coachHint','info','💡 Appuyez sur 🎙 et répondez en anglais, ou tapez ci-dessous.');}
+  catch(e){lastCoachText='Hello! Welcome. How can I help you today?';setConvArea('');addBubble('coach',lastCoachText);speak(lastCoachText,0.82);}
+}
+function replayCoach(){speak(lastCoachText,0.82);}
+function toggleMic(){if(micState==='listening'){stopMic();return;}if(micState==='processing')return;startMic();}
+function startMic(){
+  var SRClass=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SRClass){setFb('coachHint','warn','⌨️ Reconnaissance vocale non disponible. Utilisez le champ texte.');return;}
+  if(recognition){try{recognition.abort();}catch(e){}recognition=null;}
+  recognition=new SRClass();recognition.lang='en-US';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
+  recognition.onstart=function(){micState='listening';document.getElementById('micBtn').className='mic-btn listening';document.getElementById('micIcon').textContent='⏹';document.getElementById('micLabel').textContent='J\'écoute… appuyez pour arrêter';document.getElementById('micCap').textContent='🔴 Parlez maintenant';setFb('coachHint','','');setFb('coachFb','','');};
+  recognition.onresult=function(e){var final='',interim='';for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)final+=e.results[i][0].transcript;else interim+=e.results[i][0].transcript;}var txt=final||interim;if(txt)document.getElementById('micLabel').textContent='"'+txt+'"';if(final){recognition.stop();handleSpeech(final);}};
+  recognition.onerror=function(e){setMicIdle();if(e.error==='not-allowed'||e.error==='service-not-allowed'){setFb('coachHint','warn','🔒 Microphone bloqué.<br><strong>iPad/Safari :</strong> Réglages → Safari → Microphone → Autoriser<br><strong>Android Chrome :</strong> 🔒 dans la barre d\'adresse → Microphone → Autoriser<br><em>Puis rechargez la page. En attendant, utilisez le champ texte.</em>');}else if(e.error==='no-speech'){setFb('coachHint','warn','🎙 Je n\'ai rien entendu. Parlez plus fort et réessayez.');}else{setFb('coachHint','warn','Problème technique. Utilisez le champ texte.');}};
+  recognition.onend=function(){if(micState==='listening')setMicIdle();};
+  try{recognition.start();}catch(e){setMicIdle();setFb('coachHint','warn','Impossible de démarrer le micro. Utilisez le champ texte.');}
+}
+function stopMic(){if(recognition){try{recognition.stop();}catch(e){}}micState='idle';setMicIdle();}
+function setMicIdle(){micState='idle';document.getElementById('micBtn').className='mic-btn';document.getElementById('micIcon').textContent='🎙';document.getElementById('micLabel').textContent='Appuyez pour parler';document.getElementById('micCap').textContent='Appuyez une fois pour parler · encore une fois pour arrêter';}
+function sendText(){var inp=document.getElementById('textInput');if(!inp||!inp.value.trim())return;var val=inp.value.trim();inp.value='';handleSpeech(val);}
+async function handleSpeech(text){
+  micState='processing';document.getElementById('micBtn').className='mic-btn processing';document.getElementById('micIcon').textContent='⏳';document.getElementById('micLabel').textContent='Analyse…';document.getElementById('micCap').textContent='';
+  addBubble('user',text);setFb('coachHint','','');setFb('coachFb','','');
+  var loader=document.createElement('div');loader.className='ld';loader.innerHTML='<span></span><span></span><span></span>&nbsp;';document.getElementById('convArea').appendChild(loader);
+  convHistory.push({role:'user',content:text});
+  try{var r=await claude(sysFor(scenario),convHistory);convHistory.push({role:'assistant',content:r});var p=parseR(r);loader.remove();addBubble('coach',p.speech);lastCoachText=p.speech;speak(p.speech,0.82);showFb(p.json,text);}
+  catch(e){loader.remove();addBubble('coach','I see! Please continue.');lastCoachText='I see! Please continue.';}
+  setMicIdle();
+}
+async function getHint(){var msgs=convHistory.concat([{role:'user',content:'Donne-moi un indice très court en français sur ce que je pourrais dire maintenant. Une seule phrase, sans JSON.'}]);try{var r=await claude(sysFor(scenario),msgs);setFb('coachHint','info','💡 '+r);}catch(e){}}
+function showFb(json,said){if(!json)return;var html='',type='good';if(json.ok){html='✅ <strong>Très bien !</strong> "'+said+'" — c\'est correct et naturel.';}else{type='warn';if(json.correction)html+='✏️ <strong>On dit plutôt :</strong> "'+json.correction+'"<br>';if(json.natural&&json.natural!==json.correction)html+='💬 "'+json.natural+'"<br>';if(json.tip)html+='📌 '+json.tip+'<br>';}if(json.encouragement)html+='<br><em style="color:var(--green)">'+json.encouragement+'</em>';setFb('coachFb',type,html);}
+function setFb(id,type,html){var el=document.getElementById(id);if(!el)return;if(!html){el.className='fb';el.innerHTML='';return;}el.className='fb show '+(type||'');el.innerHTML=html;}
+function setConvArea(html){document.getElementById('convArea').innerHTML=html;}
+function addBubble(who,text){var area=document.getElementById('convArea');area.querySelectorAll('.ld').forEach(function(l){l.remove();});var d=document.createElement('div');d.className='bubble '+who;d.innerHTML='<div class="who">'+(who==='coach'?'🇬🇧 Coach':'👤 Vous')+'</div>'+text;area.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'nearest'});}
+async function claude(system,messages){var r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:700,system:system,messages:messages})});var d=await r.json();if(!d.content)throw new Error();return d.content.map(function(c){return c.text||'';}).join('');}
+function parseR(raw){var m=raw.match(/\{[\s\S]*?"ok"[\s\S]*?\}/);var json=null,speech=raw;if(m){try{json=JSON.parse(m[0]);}catch(e){}speech=raw.replace(m[0],'').trim();}return{speech:speech,json:json};}
+function sysFor(sc){var base='Tu joues un interlocuteur anglophone dans le scénario suivant. L\'utilisateur est francophone d\'environ 60 ans, reprend l\'anglais après 30 ans sans pratique. RÈGLES : 1) Phrases courtes et simples (niveau A2). 2) Maximum 2 phrases par réponse. 3) Après sa réponse, ajoute exactement ce JSON sur une ligne : {"ok":true,"correction":"","natural":"","tip":"","encouragement":""}. ok:false si erreur grammaticale. Sois patient et bienveillant.';return{restaurant:base+' Scénario : serveur dans un café londonien.',shop:base+' Scénario : vendeur dans une boutique de vêtements.',directions:base+' Scénario : passant londonien qui donne des directions.',hotel:base+' Scénario : réceptionniste d\'hôtel londonien.',smalltalk:base+' Scénario : Anglais sympathique qui bavarde.',doctor:base+' Scénario : médecin généraliste calme.'}[sc]||base;}
+
+// ── GRAMMAIRE ────────────────────────────────────────────────
+var gramRules=[
+  {title:'Dire ce qu\'on fait — le présent',rule:'Sujet + verbe. Avec <strong>he / she / it</strong>, on ajoute un <strong>-s</strong> au verbe.',examples:[{en:'I speak a little English.',fr:'Je parle un peu anglais.'},{en:'She works in Paris.',fr:'Elle travaille à Paris.'},{en:"They don't eat meat.",fr:'Ils ne mangent pas de viande.'},{en:'Do you like tea?',fr:'Aimez-vous le thé ?'}]},
+  {title:'Faire une demande polie — Could I / Could you',rule:'<strong>Could I…</strong> = puis-je… &nbsp;|&nbsp; <strong>Could you…</strong> = pourriez-vous… Toujours très poli.',examples:[{en:'Could I have the menu, please?',fr:'Puis-je avoir la carte ?'},{en:'Could you speak more slowly?',fr:'Pourriez-vous parler plus lentement ?'},{en:'Could I try this on?',fr:'Puis-je essayer ça ?'}]},
+  {title:'Vouloir quelque chose — I\'d like',rule:'<strong>I\'d like</strong> = je voudrais. Plus poli que "I want" qui sonne brusque.',examples:[{en:"I'd like a coffee, please.",fr:'Je voudrais un café.'},{en:"I'd like to book a room.",fr:'Je voudrais réserver une chambre.'}]},
+  {title:'Poser des questions — les 6 mots clés',rule:'<strong>What</strong> (quoi) · <strong>Where</strong> (où) · <strong>When</strong> (quand) · <strong>Who</strong> (qui) · <strong>Why</strong> (pourquoi) · <strong>How</strong> (comment)',examples:[{en:'Where is the station?',fr:'Où est la gare ?'},{en:'What time does it open?',fr:'À quelle heure ouvre-t-il ?'},{en:'How much does it cost?',fr:'Combien ça coûte ?'}]},
+  {title:'Parler du passé',rule:'Ajoutez <strong>-ed</strong> aux verbes réguliers. Les irréguliers changent : go→went, eat→ate, see→saw.',examples:[{en:'I visited London last year.',fr:'J\'ai visité Londres l\'an dernier.'},{en:"We had a wonderful dinner.",fr:'Nous avons eu un dîner merveilleux.'},{en:"I didn't sleep very well.",fr:'Je n\'ai pas très bien dormi.'}]},
+  {title:'Il y a… — There is / There are',rule:'<strong>There is</strong> pour une chose, <strong>There are</strong> pour plusieurs.',examples:[{en:'There is a pharmacy nearby.',fr:'Il y a une pharmacie près d\'ici.'},{en:'There are two restaurants here.',fr:'Il y a deux restaurants ici.'},{en:'Is there a bank near here?',fr:'Y a-t-il une banque ?'}]},
+];
+function buildGram(){var list=document.getElementById('gramList');gramRules.forEach(function(r,i){var el=document.createElement('div');el.className='gram-item';el.innerHTML='<div class="gram-head" onclick="toggleGram('+i+')"><h3>'+r.title+'</h3><span id="ga'+i+'">▼</span></div><div class="gram-body" id="gb'+i+'"><div class="rule-box">'+r.rule+'</div>'+r.examples.map(function(ex){return '<div class="ex-row"><button class="play-mini" onclick="speak('+JSON.stringify(ex.en)+',0.85)">▶</button><div class="ex-en">'+ex.en+'</div><div class="ex-fr">'+ex.fr+'</div></div>';}).join('')+'</div>';list.appendChild(el);});}
+function toggleGram(i){var b=document.getElementById('gb'+i),a=document.getElementById('ga'+i);var open=b.style.display==='block';b.style.display=open?'none':'block';a.textContent=open?'▼':'▲';}
+buildGram();
+</script>
+</body>
+</html>
